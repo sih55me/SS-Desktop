@@ -7,6 +7,12 @@ public class SearchDialog extends JDialog {
     private JComboBox<String> filterCombo;
     private JComboBox<String> typeCombo;
 
+    public interface QueryListener {
+        void getIt(String query, int filter,int typeItem);
+    }
+
+    public QueryListener listener = null;
+
     public SearchDialog(Frame parent) {
         super(parent, "Search", true); // true = modal dialog
         setLayout(new BorderLayout(15, 10)); // Jarak horizontal 15px, vertikal 10px
@@ -80,9 +86,9 @@ public class SearchDialog extends JDialog {
             String filter = (String) filterCombo.getSelectedItem();
             String type = (String) typeCombo.getSelectedItem();
             
-            JOptionPane.showMessageDialog(this, 
-                "Mencari: " + query + "\nFilter: " + filter + "\nType: " + type,
-                "Search Triggered", JOptionPane.INFORMATION_MESSAGE);
+            if(listener!=null){
+                listener.getIt(query, filterCombo.getSelectedIndex(), typeCombo.getSelectedIndex());
+            }
             dispose();
         });
 
@@ -103,4 +109,16 @@ public class SearchDialog extends JDialog {
         setResizable(false);
         setLocationRelativeTo(parent); // Muncul di tengah parent window
     }
+
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        for(Component i:getComponents()){
+            if(i instanceof JTextField){
+                ((JTextField) i).setText(null);
+            }
+        }
+    }
+
 }
